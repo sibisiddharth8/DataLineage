@@ -110,6 +110,7 @@ export const getAttributeLineage = async (id: string, depth: number, direction: 
             // 2. Fetch structural nodes (Tables/Systems) for the path nodes
             const maxPathsLimit = 500;
             let pathQuery = '';
+            let expandFilter = '';
 
             if (direction === 'both') {
                 pathQuery = `
@@ -156,7 +157,7 @@ export const getAttributeLineage = async (id: string, depth: number, direction: 
                     RETURN allPaths, nodes, edges
                 `;
             } else {
-                let expandFilter = direction === 'upstream' ? '<FLOWS_TO' : 'FLOWS_TO>';
+                expandFilter = direction === 'upstream' ? '<FLOWS_TO' : 'FLOWS_TO>';
                 pathQuery = `
                     MATCH (startNode) WHERE elementId(startNode) = $id
                     CALL apoc.path.expandConfig(startNode, {
@@ -188,7 +189,7 @@ export const getAttributeLineage = async (id: string, depth: number, direction: 
                 `;
             }
 
-            const result = await session.run(pathQuery, { id, depth, direction, maxPathsLimit });
+            const result = await session.run(pathQuery, { id, depth, direction, maxPathsLimit, expandFilter });
 
             if (result.records.length === 0) {
                 return { nodes: [], edges: [], paths: [], totalPaths: 0 };
