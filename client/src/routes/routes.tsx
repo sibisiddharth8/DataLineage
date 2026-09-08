@@ -1,10 +1,10 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createHashRouter } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 import FullGraphPage from '../pages/FullGraphPage';
 import LineageFinderPage from '../pages/LineageFinderPage';
 import ImpactAnalysisPage from '../pages/ImpactAnalysisPage';
 
-export const router = createBrowserRouter([
+export const router = createHashRouter([
     {
         path: '/',
         element: <AppLayout />,
