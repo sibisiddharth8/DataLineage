@@ -5,8 +5,8 @@ interface LoaderProps {
     fullScreen?: boolean;
 }
 
-export default function Loader({ text = 'Loading data lineage...', fullScreen = true }: LoaderProps) {
-    const containerClasses = fullScreen 
+export default function Loader({ text = 'Loading...', fullScreen = true }: LoaderProps) {
+    const containerClasses = fullScreen
         ? "absolute inset-0 flex flex-col items-center justify-center bg-gray-50/80 backdrop-blur-sm z-50"
         : "flex flex-col items-center justify-center p-8";
 

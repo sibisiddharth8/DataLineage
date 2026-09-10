@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { AlertTriangle } from "lucide-react";
 import SearchDropdown from '../components/ui/SearchDropdown';
 import Loader from '../components/ui/Loader';
+import { searchAttributes } from '../services/attributeService';
 import { getImpactAnalysis } from '../services/lineageService';
 import { buildFlowGraph } from '../utils/graphTransform';
 import { useDebounce } from '../hooks/useDebounce';
@@ -65,9 +66,43 @@ export default function ImpactAnalysisPage() {
                     <label htmlFor="search-dropdown" className="block text-[10px] font-bold text-gray-500 mb-1 uppercase tracking-wide">Impact Analysis attribute</label>
                     <SearchDropdown
                         selectedId={targetId}
-                        onSelect={(id) => {
-                            setTargetId(id);
+                        onSelect={(item: any) => {
+                            setTargetId(item._id);
                         }}
+                        fetchData={(query, page) => searchAttributes(query, page, 5)}
+                        renderItem={(attr: any) => (
+                            <>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm font-medium text-gray-900">{attr.name}</span>
+                                    <div className="flex items-center gap-2">
+                                        {attr.isPrimaryKey && (
+                                            <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold uppercase">PK</span>
+                                        )}
+                                        {attr.dataType && (
+                                            <span className="text-[10px] text-gray-500 uppercase">{attr.dataType}</span>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2 mt-1 truncate">
+                                    <span className="text-xs text-gray-500">{attr.id}</span>
+                                    {(attr.tableName || attr.systemName) && (
+                                        <span className="text-xs text-gray-400">&bull;</span>
+                                    )}
+                                    {attr.systemName && (
+                                        <span className="text-xs text-indigo-600 font-medium">{attr.systemName}</span>
+                                    )}
+                                    {attr.systemName && attr.tableName && (
+                                        <span className="text-xs text-gray-400">/</span>
+                                    )}
+                                    {attr.tableName && (
+                                        <span className="text-xs text-indigo-600 font-medium">{attr.tableName}</span>
+                                    )}
+                                </div>
+                            </>
+                        )}
+                        getItemId={(item: any) => item._id}
+                        getItemName={(item: any) => item.name}
+                        placeholder="Search attributes (columns)..."
                     />
                 </div>
 

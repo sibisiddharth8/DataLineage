@@ -1,16 +1,34 @@
 import { useState, useEffect, useRef } from 'react';
-import { searchAttributes } from '../../services/attributeService';
 import { Search, Loader2 } from 'lucide-react';
 import { useDebounce } from '../../hooks/useDebounce';
 
-interface SearchDropdownProps {
+interface SearchDropdownProps<T> {
     selectedId?: string | null;
-    onSelect: (attributeId: string, attributeName: string) => void;
+    onSelect: (item: T) => void;
+    fetchData: (query: string, page: number) => Promise<{
+        data: T[];
+        meta?: {
+            hasNextPage: boolean;
+            totalPages: number;
+        };
+    }>;
+    renderItem: (item: T) => React.ReactNode;
+    getItemId: (item: T) => string;
+    getItemName: (item: T) => string;
+    placeholder?: string;
 }
 
-export default function SearchDropdown({ selectedId, onSelect }: SearchDropdownProps) {
+export default function SearchDropdown<T>({ 
+    selectedId, 
+    onSelect, 
+    fetchData,
+    renderItem,
+    getItemId,
+    getItemName,
+    placeholder = "Search..."
+}: SearchDropdownProps<T>) {
     const [query, setQuery] = useState('');
-    const [results, setResults] = useState<any[]>([]);
+    const [results, setResults] = useState<T[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const [page, setPage] = useState(1);
@@ -34,13 +52,11 @@ export default function SearchDropdown({ selectedId, onSelect }: SearchDropdownP
     const fetchResults = async (searchQuery: string, targetPage: number) => {
         setIsLoading(true);
         try {
-            const res = await searchAttributes(searchQuery, targetPage, 5);
-            if (res.success) {
-                setResults(res.data);
-                setPage(targetPage);
-                setHasMore(res.meta?.hasNextPage ?? (res.data.length === 5));
-                setTotalPages(res.meta?.totalPages ?? 1);
-            }
+            const res = await fetchData(searchQuery, targetPage);
+            setResults(res.data);
+            setPage(targetPage);
+            setHasMore(res.meta?.hasNextPage ?? (res.data.length > 0));
+            setTotalPages(res.meta?.totalPages ?? 1);
         } catch (error) {
             console.error("Search failed:", error);
         } finally {
@@ -76,7 +92,7 @@ export default function SearchDropdown({ selectedId, onSelect }: SearchDropdownP
                 <input
                     type="text"
                     className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-gray-50 text-gray-900 placeholder-gray-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 sm:text-sm transition-colors"
-                    placeholder="Search attributes (columns)..."
+                    placeholder={placeholder}
                     value={query}
                     onChange={(e) => {
                         setQuery(e.target.value);
@@ -98,44 +114,20 @@ export default function SearchDropdown({ selectedId, onSelect }: SearchDropdownP
                             <div className="px-4 py-3 text-sm text-gray-500">No results found.</div>
                         ) : (
                             <ul className="py-1">
-                                {results.map((attr, index) => {
+                                {results.map((item, index) => {
+                                    const id = getItemId(item);
                                     return (
                                         <li
-                                            key={attr._id || index}
+                                            key={id || index}
                                             onClick={() => {
-                                                onSelect(attr._id, attr.name);
-                                                setQuery(attr.name);
+                                                onSelect(item);
+                                                setQuery(getItemName(item));
                                                 setIsOpen(false);
                                             }}
-                                            className={`px-4 py-2 cursor-pointer flex flex-col ${selectedId === attr._id ? 'bg-indigo-50 border-l-4 border-indigo-500' : 'hover:bg-gray-100'
+                                            className={`px-4 py-2 cursor-pointer flex flex-col ${selectedId === id ? 'bg-indigo-50 border-l-4 border-indigo-500' : 'hover:bg-gray-100'
                                                 }`}
                                         >
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-sm font-medium text-gray-900">{attr.name}</span>
-                                                <div className="flex items-center gap-2">
-                                                    {attr.isPrimaryKey && (
-                                                        <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold uppercase">PK</span>
-                                                    )}
-                                                    {attr.dataType && (
-                                                        <span className="text-[10px] text-gray-500 uppercase">{attr.dataType}</span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-2 mt-1 truncate">
-                                                <span className="text-xs text-gray-500">{attr.id}</span>
-                                                {(attr.tableName || attr.systemName) && (
-                                                    <span className="text-xs text-gray-400">&bull;</span>
-                                                )}
-                                                {attr.systemName && (
-                                                    <span className="text-xs text-indigo-600 font-medium">{attr.systemName}</span>
-                                                )}
-                                                {attr.systemName && attr.tableName && (
-                                                    <span className="text-xs text-gray-400">/</span>
-                                                )}
-                                                {attr.tableName && (
-                                                    <span className="text-xs text-indigo-600 font-medium">{attr.tableName}</span>
-                                                )}
-                                            </div>
+                                            {renderItem(item)}
                                         </li>
                                     );
                                 })}

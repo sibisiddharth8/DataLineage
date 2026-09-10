@@ -3,6 +3,7 @@ import AppLayout from '../components/layout/AppLayout';
 import FullGraphPage from '../pages/FullGraphPage';
 import LineageFinderPage from '../pages/LineageFinderPage';
 import ImpactAnalysisPage from '../pages/ImpactAnalysisPage';
+import ComponentsPage from '../pages/ComponentsPage';
 
 export const router = createHashRouter([
     {
@@ -20,6 +21,10 @@ export const router = createHashRouter([
             {
                 path: 'impact',
                 element: <ImpactAnalysisPage />
+            },
+            {
+                path: 'components',
+                element: <ComponentsPage />
             }
         ]
     }

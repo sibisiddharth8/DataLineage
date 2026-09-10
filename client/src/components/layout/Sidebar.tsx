@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { Network, Route, Database, AlertTriangle } from 'lucide-react';
+import { Network, Route, Database, AlertTriangle, Layers } from 'lucide-react';
 
 export default function Sidebar() {
     const navItems = [
         { name: 'Full Graph', path: '/', icon: Network },
         { name: 'Lineage Finder', path: '/finder', icon: Route },
         { name: 'Impact Analysis', path: '/impact', icon: AlertTriangle },
+        { name: 'Components', path: '/components', icon: Layers },
     ];
 
     return (
